@@ -32,7 +32,19 @@ data/reference/*
 # Local ML Artifacts & Training Logs (reproducible via training pipeline)
 artifacts/*
 !artifacts/.gitkeep
+artifacts/mlflow/
 catboost_info/
+
+# Local MLflow Tracking & Model Registry Stores
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 
 # Secrets & Environment Variables
 .env

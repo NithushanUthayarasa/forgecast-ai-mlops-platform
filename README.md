@@ -16,7 +16,7 @@ The objective of **ForgeCast AI** is to build a reliable, production-grade predi
 - Automated Pytest suite for data loading, quality checks, and EDA generation
 - Comprehensive V1 documentation ([docs/v1_data_and_eda_report.md](docs/v1_data_and_eda_report.md))
 
-### V2 Scope (Current Release)
+### V2 Scope (Completed)
 **V2: Machine Learning Training Pipeline** adds a modular, leak-free, reproducible ML training pipeline (`src/forgecast_ai/ml/`):
 - Explicit feature selection and target-leakage prevention (`UDI`, `Product ID`, and `TWF`/`HDF`/`PWF`/`OSF`/`RNF` excluded)
 - Deterministic stratified 70% / 15% / 15% train/validation/test splitting (`random_state=42`)
@@ -27,11 +27,20 @@ The objective of **ForgeCast AI** is to build a reliable, production-grade predi
 - Reproducible model artifact persistence (`artifacts/v2/`), comparison tables (`docs/ml/`), diagnostic plots (`docs/ml/figures/`), and automated ML tests
 - Comprehensive V2 documentation ([docs/v2_ml_training_report.md](docs/v2_ml_training_report.md))
 
-## Technology Stack (V1–V2)
+### V3 Scope (Completed)
+**V3: MLflow Experiment Tracking & Model Versioning** integrates local SQLite MLflow tracking and Model Registry (`src/forgecast_ai/tracking/`) while keeping V1 and V2 fully standalone:
+- Windows-safe SQLite backend (`artifacts/mlflow/mlflow.db`) and local artifact store (`artifacts/mlflow/mlruns/`)
+- Threshold-aware `ForgeCastMaintenanceModel` (`mlflow.pyfunc.PythonModel`) bundling preprocessing, estimator, feature order, and decision threshold
+- Separate MLflow candidate runs (`logistic-regression`, `random-forest`, `catboost`) logging params, train/validation metrics, PyFunc models, and V2 reports/plots
+- Validation-PR-AUC-ranked MLflow run comparison (`docs/ml/mlflow_run_comparison.csv`) without automatic registry promotion
+- MLflow Model Registry (`forgecast-ai-failure-predictor`) with version metadata, modern `candidate` / `champion` aliases, explicit approval-gated champion promotion, and rollback support
+
+## Technology Stack (V1–V3)
 
 - **Language:** Python 3.12
 - **Data & Numerics:** `pandas`, `numpy`, `scipy`
 - **Machine Learning:** `scikit-learn`, `catboost`, `joblib`
+- **Experiment Tracking:** `mlflow` (`>=3.0,<4.0`, local SQLite backend)
 - **Visualization:** `matplotlib`, `seaborn`
 - **Notebooks:** `jupyter`, `ipykernel`, `nbformat`
 - **Testing:** `pytest`
@@ -48,7 +57,8 @@ The objective of **ForgeCast AI** is to build a reliable, production-grade predi
 forgecast-ai/
 │
 ├── artifacts/
-│   └── v2/                   # Local reproducible V2 model artifacts (gitignored)
+│   ├── v2/                   # Local reproducible V2 model artifacts (gitignored)
+│   └── mlflow/               # Local MLflow SQLite DB & artifacts (gitignored)
 │
 ├── data/
 │   ├── raw/                  # Immutable original dataset (ai4i2020.csv, gitignored)
@@ -76,10 +86,20 @@ forgecast-ai/
 │           ├── threshold.py      # Validation threshold sweep and selection
 │           ├── artifacts.py      # Model/preprocessor/metadata serialization & loading
 │           └── pipeline.py       # End-to-end V2 training CLI entrypoint
+│       └── tracking/
+│           ├── __init__.py
+│           ├── config.py         # Windows-safe local MLflow SQLite & artifact URI helpers
+│           ├── pyfunc_model.py   # Threshold-aware ForgeCastMaintenanceModel PyFunc wrapper
+│           ├── tracker.py        # Candidate run logging and validation-ranked comparison
+│           ├── pipeline.py       # Integrated V3 MLflow tracking CLI entrypoint
+│           ├── registry.py       # Model registration, metadata, aliases, promotion & rollback
+│           └── registry_cli.py   # CLI entrypoint for Model Registry lifecycle operations
 │
 ├── tests/
 │   ├── test_data_inspection.py   # V1 tests
-│   └── test_ml_pipeline.py       # V2 tests
+│   ├── test_ml_pipeline.py       # V2 tests
+│   ├── test_mlflow_tracking.py   # V3 tracking & PyFunc tests
+│   └── test_mlflow_registry.py   # V3 Model Registry lifecycle tests
 │
 ├── docs/
 │   ├── v1_data_and_eda_report.md
@@ -89,6 +109,7 @@ forgecast-ai/
 │   └── ml/
 │       ├── model_comparison.csv
 │       ├── model_comparison.json
+│       ├── mlflow_run_comparison.csv
 │       ├── threshold_analysis.csv
 │       ├── selected_model_summary.json
 │       └── figures/          # V2 ML comparison & evaluation PNG plots
@@ -121,13 +142,32 @@ pip install -r requirements.txt
 $env:PYTHONPATH="src"
 .\.venv\Scripts\python.exe -m forgecast_ai.data.run_eda
 
-# Run V2 end-to-end ML training, evaluation, threshold tuning, and artifact saving
+# Run V2 end-to-end ML training, evaluation, threshold tuning, and artifact saving (standalone)
 $env:PYTHONPATH="src"
 .\.venv\Scripts\python.exe -m forgecast_ai.ml.pipeline
 
-# Run all V1 & V2 tests
+# Run V3 experiment-tracked training pipeline (logs candidate runs to local MLflow SQLite store)
+$env:PYTHONPATH="src"
+.\.venv\Scripts\python.exe -m forgecast_ai.tracking.pipeline
+
+# Manage Model Registry versions and aliases (explicit approval required for champion/rollback)
+$env:PYTHONPATH="src"
+.\.venv\Scripts\python.exe -m forgecast_ai.tracking.registry_cli register --run-id <RUN_ID> --assign-candidate
+.\.venv\Scripts\python.exe -m forgecast_ai.tracking.registry_cli alias-info --alias candidate
+.\.venv\Scripts\python.exe -m forgecast_ai.tracking.registry_cli promote --version <VERSION> --approve
+.\.venv\Scripts\python.exe -m forgecast_ai.tracking.registry_cli rollback --version <PREV_VERSION> --approve
+
+# Run all V1, V2 & V3 tests
 .\.venv\Scripts\pytest.exe
 ```
+
+### V3 Model Registry Lifecycle (Aliases, Approval & Rollback)
+
+- **Registered Model:** `forgecast-ai-failure-predictor` stores candidate PyFunc versions with `model_key`, `source_run_id`, validation metrics (`val_pr_auc`, `val_roc_auc`, `val_f1`), `selected_threshold`, and `registered_at_utc`.
+- **Aliases (instead of deprecated stages):**
+  - `candidate`: Explicitly assigned to a registered version for staging/review (`assign-candidate` or `register --assign-candidate`).
+  - `champion`: Assigned **only** via explicit approval (`promote_to_champion(..., approved=True)` or `--approve`). Candidate selection never promotes automatically.
+- **Controlled Replacement & Rollback:** Promoting a new `champion` preserves and tags the superseded version (`lifecycle_status=previous_champion`, `superseded_by_version`), enabling immediate audited rollback to an earlier version (`rollback_champion(..., approved=True)` or `rollback --approve`).
 
 You can also open and run `notebooks/01_eda_ai4i2020.ipynb` using the `.venv` Python kernel.
 
@@ -166,5 +206,6 @@ You can also open and run `notebooks/01_eda_ai4i2020.ipynb` using the `.venv` Py
 ## Current Project Status
 
 - **V1 (Data Foundation & EDA):** Complete (`v1.0.0`).
-- **V2 (Machine Learning Training Pipeline):** Complete.
-- **V3+ (Experiment Tracking, Serving, Containerization, Monitoring):** Not started (out of scope for V2).
+- **V2 (Machine Learning Training Pipeline):** Complete (`v2.0.0`).
+- **V3 (MLflow Experiment Tracking & Model Versioning):** Complete (Tracking, PyFunc wrapper, Registry & Alias lifecycle).
+- **V4+ (Serving, Containerization, Monitoring):** Not started.

@@ -1,0 +1,65 @@
+"""MLflow experiment tracking, PyFunc wrapper, and Model Registry utilities (V3)."""
+
+from forgecast_ai.tracking.config import (
+    DEFAULT_ARTIFACT_ROOT,
+    DEFAULT_EXPERIMENT_NAME,
+    DEFAULT_MLFLOW_DIR,
+    DEFAULT_REGISTERED_MODEL_NAME,
+    DEFAULT_TRACKING_DB_PATH,
+    MLflowConfig,
+    build_artifact_uri,
+    build_sqlite_tracking_uri,
+    ensure_mlflow_directories,
+    get_mlflow_config,
+)
+from forgecast_ai.tracking.pyfunc_model import ForgeCastMaintenanceModel
+from forgecast_ai.tracking.registry import (
+    ALLOWED_ALIASES,
+    CANDIDATE_ALIAS,
+    CHAMPION_ALIAS,
+    assign_candidate_alias,
+    get_alias_info,
+    get_model_version_details,
+    list_registered_versions,
+    load_registered_model,
+    promote_to_champion,
+    register_candidate_run,
+    rollback_champion,
+)
+from forgecast_ai.tracking.tracker import (
+    CANDIDATE_RUN_NAMES,
+    build_maintenance_signature,
+    compare_candidate_runs,
+    configure_mlflow,
+    log_candidate_run,
+)
+
+__all__ = [
+    "DEFAULT_MLFLOW_DIR",
+    "DEFAULT_TRACKING_DB_PATH",
+    "DEFAULT_ARTIFACT_ROOT",
+    "DEFAULT_EXPERIMENT_NAME",
+    "DEFAULT_REGISTERED_MODEL_NAME",
+    "MLflowConfig",
+    "build_sqlite_tracking_uri",
+    "build_artifact_uri",
+    "ensure_mlflow_directories",
+    "get_mlflow_config",
+    "ForgeCastMaintenanceModel",
+    "CANDIDATE_RUN_NAMES",
+    "configure_mlflow",
+    "build_maintenance_signature",
+    "log_candidate_run",
+    "compare_candidate_runs",
+    "CANDIDATE_ALIAS",
+    "CHAMPION_ALIAS",
+    "ALLOWED_ALIASES",
+    "register_candidate_run",
+    "get_model_version_details",
+    "list_registered_versions",
+    "get_alias_info",
+    "assign_candidate_alias",
+    "promote_to_champion",
+    "rollback_champion",
+    "load_registered_model",
+]
