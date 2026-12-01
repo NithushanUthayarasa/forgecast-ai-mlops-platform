@@ -1,0 +1,4 @@
+model,display_name,imbalance_strategy,threshold,precision,recall,f1,pr_auc,roc_auc,tp,fp,fn,tn
+catboost,CatBoost,auto_class_weights='Balanced',0.5,0.651515,0.843137,0.735043,0.751644,0.982679,43,23,8,1426
+random_forest,Random Forest,class_weight='balanced',0.5,0.666667,0.588235,0.625,0.67028,0.975203,30,15,21,1434
+logistic_regression,Logistic Regression,class_weight='balanced',0.5,0.136531,0.72549,0.229814,0.382902,0.875032,37,234,14,1215

@@ -6,9 +6,9 @@
 
 The objective of **ForgeCast AI** is to build a reliable, production-grade predictive maintenance system using the **AI4I 2020 Predictive Maintenance Dataset**.
 
-### V1 Scope (Current Release)
-**V1: Data Foundation & Exploratory Data Analysis** establishes the project foundation without training any machine learning models:
-- Clean, modular Python package layout (`src/forgecast_ai/`)
+### V1 Scope (Completed)
+**V1: Data Foundation & Exploratory Data Analysis** establishes the project foundation without training machine learning models:
+- Clean, modular Python package layout (`src/forgecast_ai/data/`)
 - Read-only raw dataset management (`data/raw/ai4i2020.csv`)
 - Reusable dataset inspection, data quality validation, and EDA utilities
 - Exploratory Jupyter notebook (`notebooks/01_eda_ai4i2020.ipynb`)
@@ -16,10 +16,22 @@ The objective of **ForgeCast AI** is to build a reliable, production-grade predi
 - Automated Pytest suite for data loading, quality checks, and EDA generation
 - Comprehensive V1 documentation ([docs/v1_data_and_eda_report.md](docs/v1_data_and_eda_report.md))
 
-## Technology Stack (V1)
+### V2 Scope (Current Release)
+**V2: Machine Learning Training Pipeline** adds a modular, leak-free, reproducible ML training pipeline (`src/forgecast_ai/ml/`):
+- Explicit feature selection and target-leakage prevention (`UDI`, `Product ID`, and `TWF`/`HDF`/`PWF`/`OSF`/`RNF` excluded)
+- Deterministic stratified 70% / 15% / 15% train/validation/test splitting (`random_state=42`)
+- Leak-free scikit-learn `ColumnTransformer` preprocessing fitted strictly on training data
+- Class-imbalance-aware candidate training: **Logistic Regression**, **Random Forest**, and **CatBoost**
+- Validation-only model comparison (`Precision`, `Recall`, `F1-score`, `PR-AUC`, `ROC-AUC`) and threshold optimization (`0.05`–`0.95`)
+- Single unbiased evaluation on the held-out test set
+- Reproducible model artifact persistence (`artifacts/v2/`), comparison tables (`docs/ml/`), diagnostic plots (`docs/ml/figures/`), and automated ML tests
+- Comprehensive V2 documentation ([docs/v2_ml_training_report.md](docs/v2_ml_training_report.md))
+
+## Technology Stack (V1–V2)
 
 - **Language:** Python 3.12
-- **Data & Numerics:** `pandas`, `numpy`
+- **Data & Numerics:** `pandas`, `numpy`, `scipy`
+- **Machine Learning:** `scikit-learn`, `catboost`, `joblib`
 - **Visualization:** `matplotlib`, `seaborn`
 - **Notebooks:** `jupyter`, `ipykernel`, `nbformat`
 - **Testing:** `pytest`
@@ -35,31 +47,51 @@ The objective of **ForgeCast AI** is to build a reliable, production-grade predi
 ```text
 forgecast-ai/
 │
+├── artifacts/
+│   └── v2/                   # Local reproducible V2 model artifacts (gitignored)
+│
 ├── data/
 │   ├── raw/                  # Immutable original dataset (ai4i2020.csv, gitignored)
 │   ├── processed/            # Reserved for future processed datasets
 │   └── reference/            # Reserved for future reference artifacts
 │
 ├── notebooks/
-│   └── 01_eda_ai4i2020.ipynb # Exploratory Data Analysis notebook
+│   └── 01_eda_ai4i2020.ipynb # V1 Exploratory Data Analysis notebook
 │
 ├── src/
 │   └── forgecast_ai/
 │       ├── __init__.py
-│       └── data/
+│       ├── data/
+│       │   ├── __init__.py
+│       │   ├── loader.py     # Read-only dataset loader and schema constants
+│       │   ├── inspection.py # Dataset inspection and data quality checks
+│       │   ├── eda.py        # EDA summary statistics and figure generation
+│       │   └── run_eda.py    # CLI entrypoint to run inspection and generate figures
+│       └── ml/
 │           ├── __init__.py
-│           ├── loader.py     # Read-only dataset loader and schema constants
-│           ├── inspection.py # Dataset inspection and data quality checks
-│           ├── eda.py        # EDA summary statistics and figure generation
-│           └── run_eda.py    # CLI entrypoint to run inspection and generate figures
+│           ├── preparation.py    # Feature selection, leakage exclusion, stratified split
+│           ├── preprocessing.py  # Leak-free ColumnTransformer pipelines
+│           ├── training.py       # Logistic Regression, Random Forest, CatBoost trainers
+│           ├── evaluation.py     # Metrics, model comparison, and V2 diagnostic plots
+│           ├── threshold.py      # Validation threshold sweep and selection
+│           ├── artifacts.py      # Model/preprocessor/metadata serialization & loading
+│           └── pipeline.py       # End-to-end V2 training CLI entrypoint
 │
 ├── tests/
-│   └── test_data_inspection.py
+│   ├── test_data_inspection.py   # V1 tests
+│   └── test_ml_pipeline.py       # V2 tests
 │
 ├── docs/
 │   ├── v1_data_and_eda_report.md
-│   └── eda/
-│       └── figures/          # Generated EDA PNG plots
+│   ├── v2_ml_training_report.md
+│   ├── eda/
+│   │   └── figures/          # V1 EDA PNG plots
+│   └── ml/
+│       ├── model_comparison.csv
+│       ├── model_comparison.json
+│       ├── threshold_analysis.csv
+│       ├── selected_model_summary.json
+│       └── figures/          # V2 ML comparison & evaluation PNG plots
 │
 ├── .gitignore
 ├── pyproject.toml
@@ -78,18 +110,22 @@ python -m venv .venv
 # 2. Activate virtual environment
 .\.venv\Scripts\Activate.ps1
 
-# 3. Install V1 dependencies
+# 3. Install dependencies
 pip install -r requirements.txt
 ```
 
-## How to Run EDA & Tests
+## How to Run V1 EDA, V2 ML Pipeline & Tests
 
 ```powershell
-# Run the V1 inspection, EDA summary, and figure generation CLI
+# Run V1 inspection, EDA summary, and figure generation
 $env:PYTHONPATH="src"
 .\.venv\Scripts\python.exe -m forgecast_ai.data.run_eda
 
-# Run the test suite
+# Run V2 end-to-end ML training, evaluation, threshold tuning, and artifact saving
+$env:PYTHONPATH="src"
+.\.venv\Scripts\python.exe -m forgecast_ai.ml.pipeline
+
+# Run all V1 & V2 tests
 .\.venv\Scripts\pytest.exe
 ```
 
@@ -110,13 +146,25 @@ You can also open and run `notebooks/01_eda_ai4i2020.ipynb` using the `.venv` Py
   - `Rotational speed [rpm]` and `Torque [Nm]` are strongly negatively correlated ($r = -0.88$).
   - Failed machines exhibit higher mean `Torque [Nm]` (50.17 vs. 39.63 Nm) and higher mean `Tool wear [min]` (143.78 vs. 106.69 min) than non-failed machines.
 
+## Key ML Results (Observed in V2)
+
+- **Validation Comparison (at default `0.50` threshold, `n=1,500`, `51` failures):**
+  - **CatBoost** (`auto_class_weights='Balanced'`): `PR-AUC = 0.7516`, `ROC-AUC = 0.9827`, `Precision = 0.6515`, `Recall = 0.8431`, `F1 = 0.7350`
+  - **Random Forest** (`class_weight='balanced'`): `PR-AUC = 0.6703`, `ROC-AUC = 0.9752`, `Precision = 0.6667`, `Recall = 0.5882`, `F1 = 0.6250`
+  - **Logistic Regression** (`class_weight='balanced'`): `PR-AUC = 0.3829`, `ROC-AUC = 0.8750`, `Precision = 0.1365`, `Recall = 0.7255`, `F1 = 0.2298`
+- **Selected Model & Threshold:** **CatBoost** with validation-optimized decision threshold **`0.76`** (`max_f1` on validation: `Precision = 0.7500`, `Recall = 0.7647`, `F1 = 0.7573`).
+- **Held-Out Test Evaluation (CatBoost @ `0.76`, `n=1,500`, `51` failures):**
+  - `PR-AUC = 0.7944`, `ROC-AUC = 0.9799`, `Precision = 0.7500`, `Recall = 0.6471`, `F1 = 0.6947` (`TP=33, FP=11, FN=18, TN=1438`).
+- **Threshold Trade-Off (`0.76` vs. `0.50`):** Threshold `0.76` (chosen via `max_f1` on validation) yields **higher precision** (`0.7500` vs. `0.6515` on validation; `0.7500` vs. `0.6000` on test, cutting test false positives from `28` to `11`) at the cost of **lower recall** (`0.7647` vs. `0.8431` on validation; `0.6471` vs. `0.8235` on test, increasing missed test failures from `9` to `18`).
+
 ## Important Dataset Limitations & Leakage Risks
 
-- **Target Leakage Risk (`TWF`, `HDF`, `PWF`, `OSF`, `RNF`):** The five failure mode flags directly encode failure conditions and have high correlation with `Machine failure` (except `RNF`). Using them as input features to predict `Machine failure` would constitute severe target leakage.
-- **Identifier Risk (`UDI`, `Product ID`):** `UDI` is strictly monotonic (`1..10000`) and `Product ID` is unique per row with its first character duplicating `Type`. Neither should be used as predictive features.
-- **Synthetic Benchmark Nature:** AI4I 2020 is a synthetic dataset simulating milling machine behavior; correlations observed in V1 do not imply real-world causal guarantees outside the simulation assumptions.
+- **Target Leakage Risk (`TWF`, `HDF`, `PWF`, `OSF`, `RNF`):** The five failure mode flags directly encode failure conditions and are excluded from all V2 ML features.
+- **Identifier Risk (`UDI`, `Product ID`):** `UDI` is strictly monotonic (`1..10000`) and `Product ID` is unique per row with its first character duplicating `Type`; both are excluded from all V2 ML features.
+- **Synthetic Benchmark Nature:** AI4I 2020 is a synthetic dataset simulating milling machine behavior; correlations and model performance reflect simulated thresholds and random failures (`RNF`).
 
 ## Current Project Status
 
-- **V1 (Data Foundation & EDA):** Complete.
-- **V2+ (Modeling, MLOps, Serving):** Not started (out of scope for V1).
+- **V1 (Data Foundation & EDA):** Complete (`v1.0.0`).
+- **V2 (Machine Learning Training Pipeline):** Complete.
+- **V3+ (Experiment Tracking, Serving, Containerization, Monitoring):** Not started (out of scope for V2).

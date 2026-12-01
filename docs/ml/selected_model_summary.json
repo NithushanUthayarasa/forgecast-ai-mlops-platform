@@ -1,0 +1,379 @@
+{
+  "feature_selection": {
+    "target_column": "Machine failure",
+    "selected_features": [
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "categorical_features": [
+      "Type"
+    ],
+    "numerical_features": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "excluded_identifiers": [
+      "UDI",
+      "Product ID"
+    ],
+    "excluded_leakage_columns": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "row_count": 10000,
+    "positive_count": 339,
+    "positive_rate": 0.0339
+  },
+  "split_summary": {
+    "random_state": 42,
+    "proportions": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "train": {
+      "rows": 7000,
+      "positives": 237,
+      "negatives": 6763,
+      "positive_rate": 0.033857
+    },
+    "val": {
+      "rows": 1500,
+      "positives": 51,
+      "negatives": 1449,
+      "positive_rate": 0.034
+    },
+    "test": {
+      "rows": 1500,
+      "positives": 51,
+      "negatives": 1449,
+      "positive_rate": 0.034
+    }
+  },
+  "validation_comparison": [
+    {
+      "model": "catboost",
+      "display_name": "CatBoost",
+      "imbalance_strategy": "auto_class_weights='Balanced'",
+      "threshold": 0.5,
+      "precision": 0.651515,
+      "recall": 0.843137,
+      "f1": 0.735043,
+      "pr_auc": 0.751644,
+      "roc_auc": 0.982679,
+      "tp": 43,
+      "fp": 23,
+      "fn": 8,
+      "tn": 1426
+    },
+    {
+      "model": "random_forest",
+      "display_name": "Random Forest",
+      "imbalance_strategy": "class_weight='balanced'",
+      "threshold": 0.5,
+      "precision": 0.666667,
+      "recall": 0.588235,
+      "f1": 0.625,
+      "pr_auc": 0.67028,
+      "roc_auc": 0.975203,
+      "tp": 30,
+      "fp": 15,
+      "fn": 21,
+      "tn": 1434
+    },
+    {
+      "model": "logistic_regression",
+      "display_name": "Logistic Regression",
+      "imbalance_strategy": "class_weight='balanced'",
+      "threshold": 0.5,
+      "precision": 0.136531,
+      "recall": 0.72549,
+      "f1": 0.229814,
+      "pr_auc": 0.382902,
+      "roc_auc": 0.875032,
+      "tp": 37,
+      "fp": 234,
+      "fn": 14,
+      "tn": 1215
+    }
+  ],
+  "selected_model": "catboost",
+  "selected_model_display_name": "CatBoost",
+  "threshold_decision": {
+    "selected_threshold": 0.76,
+    "strategy": "max_f1",
+    "min_recall_constraint": null,
+    "validation_metrics_at_selected": {
+      "threshold": 0.76,
+      "precision": 0.75,
+      "recall": 0.764706,
+      "f1": 0.757282,
+      "tp": 39,
+      "fp": 13,
+      "fn": 12,
+      "tn": 1436,
+      "predicted_positives": 52,
+      "positive_prediction_rate": 0.034667
+    },
+    "validation_metrics_at_default_0_50": {
+      "threshold": 0.5,
+      "precision": 0.651515,
+      "recall": 0.843137,
+      "f1": 0.735043,
+      "tp": 43,
+      "fp": 23,
+      "fn": 8,
+      "tn": 1426,
+      "predicted_positives": 66,
+      "positive_prediction_rate": 0.044
+    },
+    "sample_thresholds": [
+      {
+        "threshold": 0.2,
+        "precision": 0.412281,
+        "recall": 0.921569,
+        "f1": 0.569697,
+        "tp": 47,
+        "fp": 67,
+        "fn": 4,
+        "tn": 1382,
+        "predicted_positives": 114,
+        "positive_prediction_rate": 0.076
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.529412,
+        "recall": 0.882353,
+        "f1": 0.661765,
+        "tp": 45,
+        "fp": 40,
+        "fn": 6,
+        "tn": 1409,
+        "predicted_positives": 85,
+        "positive_prediction_rate": 0.056667
+      },
+      {
+        "threshold": 0.4,
+        "precision": 0.60274,
+        "recall": 0.862745,
+        "f1": 0.709677,
+        "tp": 44,
+        "fp": 29,
+        "fn": 7,
+        "tn": 1420,
+        "predicted_positives": 73,
+        "positive_prediction_rate": 0.048667
+      },
+      {
+        "threshold": 0.5,
+        "precision": 0.651515,
+        "recall": 0.843137,
+        "f1": 0.735043,
+        "tp": 43,
+        "fp": 23,
+        "fn": 8,
+        "tn": 1426,
+        "predicted_positives": 66,
+        "positive_prediction_rate": 0.044
+      },
+      {
+        "threshold": 0.6,
+        "precision": 0.677966,
+        "recall": 0.784314,
+        "f1": 0.727273,
+        "tp": 40,
+        "fp": 19,
+        "fn": 11,
+        "tn": 1430,
+        "predicted_positives": 59,
+        "positive_prediction_rate": 0.039333
+      },
+      {
+        "threshold": 0.7,
+        "precision": 0.714286,
+        "recall": 0.784314,
+        "f1": 0.747664,
+        "tp": 40,
+        "fp": 16,
+        "fn": 11,
+        "tn": 1433,
+        "predicted_positives": 56,
+        "positive_prediction_rate": 0.037333
+      },
+      {
+        "threshold": 0.8,
+        "precision": 0.73913,
+        "recall": 0.666667,
+        "f1": 0.701031,
+        "tp": 34,
+        "fp": 12,
+        "fn": 17,
+        "tn": 1437,
+        "predicted_positives": 46,
+        "positive_prediction_rate": 0.030667
+      }
+    ]
+  },
+  "validation_at_selected_threshold": {
+    "threshold": 0.76,
+    "precision": 0.75,
+    "recall": 0.764706,
+    "f1": 0.757282,
+    "pr_auc": 0.751644,
+    "roc_auc": 0.982679,
+    "confusion_matrix": [
+      [
+        1436,
+        13
+      ],
+      [
+        12,
+        39
+      ]
+    ],
+    "tn": 1436,
+    "fp": 13,
+    "fn": 12,
+    "tp": 39,
+    "classification_report_dict": {
+      "No Failure (0)": {
+        "precision": 0.9917127071823204,
+        "recall": 0.9910282953761215,
+        "f1-score": 0.9913703831549879,
+        "support": 1449.0
+      },
+      "Failure (1)": {
+        "precision": 0.75,
+        "recall": 0.7647058823529411,
+        "f1-score": 0.7572815533980582,
+        "support": 51.0
+      },
+      "accuracy": 0.9833333333333333,
+      "macro avg": {
+        "precision": 0.8708563535911602,
+        "recall": 0.8778670888645312,
+        "f1-score": 0.8743259682765231,
+        "support": 1500.0
+      },
+      "weighted avg": {
+        "precision": 0.9834944751381215,
+        "recall": 0.9833333333333333,
+        "f1-score": 0.9834113629432523,
+        "support": 1500.0
+      }
+    },
+    "classification_report_text": "                precision    recall  f1-score   support\n\nNo Failure (0)       0.99      0.99      0.99      1449\n   Failure (1)       0.75      0.76      0.76        51\n\n      accuracy                           0.98      1500\n     macro avg       0.87      0.88      0.87      1500\n  weighted avg       0.98      0.98      0.98      1500\n"
+  },
+  "test_evaluation": {
+    "at_selected_threshold": {
+      "threshold": 0.76,
+      "precision": 0.75,
+      "recall": 0.647059,
+      "f1": 0.694737,
+      "pr_auc": 0.794371,
+      "roc_auc": 0.979932,
+      "confusion_matrix": [
+        [
+          1438,
+          11
+        ],
+        [
+          18,
+          33
+        ]
+      ],
+      "tn": 1438,
+      "fp": 11,
+      "fn": 18,
+      "tp": 33,
+      "classification_report_dict": {
+        "No Failure (0)": {
+          "precision": 0.9876373626373627,
+          "recall": 0.9924085576259489,
+          "f1-score": 0.9900172117039587,
+          "support": 1449.0
+        },
+        "Failure (1)": {
+          "precision": 0.75,
+          "recall": 0.6470588235294118,
+          "f1-score": 0.6947368421052632,
+          "support": 51.0
+        },
+        "accuracy": 0.9806666666666667,
+        "macro avg": {
+          "precision": 0.8688186813186813,
+          "recall": 0.8197336905776804,
+          "f1-score": 0.8423770269046109,
+          "support": 1500.0
+        },
+        "weighted avg": {
+          "precision": 0.9795576923076924,
+          "recall": 0.9806666666666667,
+          "f1-score": 0.9799776791376031,
+          "support": 1500.0
+        }
+      },
+      "classification_report_text": "                precision    recall  f1-score   support\n\nNo Failure (0)       0.99      0.99      0.99      1449\n   Failure (1)       0.75      0.65      0.69        51\n\n      accuracy                           0.98      1500\n     macro avg       0.87      0.82      0.84      1500\n  weighted avg       0.98      0.98      0.98      1500\n"
+    },
+    "at_default_0_50_reference": {
+      "threshold": 0.5,
+      "precision": 0.6,
+      "recall": 0.823529,
+      "f1": 0.694215,
+      "pr_auc": 0.794371,
+      "roc_auc": 0.979932,
+      "confusion_matrix": [
+        [
+          1421,
+          28
+        ],
+        [
+          9,
+          42
+        ]
+      ],
+      "tn": 1421,
+      "fp": 28,
+      "fn": 9,
+      "tp": 42,
+      "classification_report_dict": {
+        "No Failure (0)": {
+          "precision": 0.9937062937062937,
+          "recall": 0.9806763285024155,
+          "f1-score": 0.9871483153872872,
+          "support": 1449.0
+        },
+        "Failure (1)": {
+          "precision": 0.6,
+          "recall": 0.8235294117647058,
+          "f1-score": 0.6942148760330579,
+          "support": 51.0
+        },
+        "accuracy": 0.9753333333333334,
+        "macro avg": {
+          "precision": 0.7968531468531468,
+          "recall": 0.9021028701335607,
+          "f1-score": 0.8406815957101725,
+          "support": 1500.0
+        },
+        "weighted avg": {
+          "precision": 0.9803202797202797,
+          "recall": 0.9753333333333334,
+          "f1-score": 0.9771885784492435,
+          "support": 1500.0
+        }
+      },
+      "classification_report_text": "                precision    recall  f1-score   support\n\nNo Failure (0)       0.99      0.98      0.99      1449\n   Failure (1)       0.60      0.82      0.69        51\n\n      accuracy                           0.98      1500\n     macro avg       0.80      0.90      0.84      1500\n  weighted avg       0.98      0.98      0.98      1500\n"
+    }
+  }
+}

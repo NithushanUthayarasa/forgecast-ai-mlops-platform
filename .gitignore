@@ -29,6 +29,11 @@ data/processed/*
 data/reference/*
 !data/reference/.gitkeep
 
+# Local ML Artifacts & Training Logs (reproducible via training pipeline)
+artifacts/*
+!artifacts/.gitkeep
+catboost_info/
+
 # Secrets & Environment Variables
 .env
 .env.*
